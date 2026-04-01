@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>차란 — 전남친·전여친 위탁판매</title>
+<style>
+  /* ── 리셋 & 기본 ── */
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Pretendard', sans-serif;
+    background: #f5f5f5;
+    color: #1a1a1a;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { text-decoration: none; color: inherit; }
+
+  /* ── 네비게이션 ── */
+  .nav {
+    background: #fff;
+    border-bottom: 1px solid #eee;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .nav-logo {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .nav-logo span { color: #7B61FF; }
+  .nav-badge {
+    background: #7B61FF;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 10px;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+  .nav-links {
+    display: flex;
+    gap: 16px;
+    font-size: 14px;
+    color: #888;
+  }
+  .nav-links a:hover { color: #1a1a1a; }
+
+  /* ── 히어로 ── */
+  .hero {
+    background: linear-gradient(135deg, #4a2d8a 0%, #7B61FF 100%);
+    color: #fff;
+    padding: 60px 20px;
+    text-align: center;
+  }
+  .hero-category {
+    display: inline-block;
+    background: #7B61FF;
+    color: #fff;
+    font-size: 12px;
+    font-weight: 700;
+    padding: 5px 14px;
+    border-radius: 20px;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+  }
+  .hero h1 {
+    font-size: 32px;
+    font-weight: 800;
+    line-height: 1.3;
+    margin-bottom: 12px;
+    letter-spacing: -1px;
+  }
+  .hero p {
+    font-size: 16px;
+    color: #aaa;
+    line-height: 1.6;
+    max-width: 400px;
+    margin: 0 auto;
+  }
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 32px;
+  }
+  .hero-stat-num {
+    font-size: 28px;
+    font-weight: 800;
+    color: #fff;
+  }
+  .hero-stat-label {
+    font-size: 12px;
+    color: rgba(255,255,255,0.8);
+    margin-top: 4px;
+  }
+  .hero-stat {
+    text-align: center;
+  }
+
+  /* ── 필터바 ── */
+  .filter-bar {
+    background: #fff;
+    padding: 14px 20px;
+    display: flex;
+    gap: 8px;
+    overflow-x: auto;
+    border-bottom: 1px solid #eee;
+  }
+  .filter-chip {
+    flex-shrink: 0;
+    padding: 7px 16px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    border: 1px solid #ddd;
+    background: #fff;
+    color: #666;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .filter-chip.active {
+    background: #1a1a1a;
+    color: #fff;
+    border-color: #1a1a1a;
+  }
+  .filter-chip:hover { border-color: #999; }
+
+  /* ── 상품 그리드 ── */
+  .product-grid {
+    max-width: 960px;
+    margin: 24px auto;
+    padding: 0 16px;
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+  @media (min-width: 640px) {
+    .product-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (min-width: 900px) {
+    .product-grid { grid-template-columns: repeat(4, 1fr); }
+  }
+
+  /* ── 상품 카드 ── */
+  .product-card {
+    background: #fff;
+    border-radius: 12px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .product-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.08);
+  }
+
+  /* 프로필 이미지 (모자이크 스타일) */
+  .product-img {
+    width: 100%;
+    aspect-ratio: 3/4;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-img .mosaic {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    grid-template-columns: repeat(8, 1fr);
+    grid-template-rows: repeat(10, 1fr);
+  }
+  .mosaic-cell {
+    opacity: 0.85;
+  }
+  .product-img .silhouette {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 80px;
+    opacity: 0.15;
+  }
+  .product-img .grade-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: rgba(0,0,0,0.7);
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 6px;
+    backdrop-filter: blur(4px);
+  }
+  .product-img .like-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    font-size: 20px;
+    cursor: pointer;
+    filter: drop-shadow(0 1px 2px rgba(0,0,0,0.3));
+  }
+
+  .product-info {
+    padding: 12px;
+  }
+  .product-name {
+    font-size: 15px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .product-desc {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .product-tags {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+    margin-bottom: 10px;
+  }
+  .tag {
+    font-size: 11px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+  }
+  .tag-mbti { background: #f0e6ff; color: #7c3aed; }
+  .tag-spec { background: #e6f4ff; color: #2563eb; }
+  .tag-warn { background: #fff3e6; color: #d97706; }
+
+  .product-price {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+  }
+  .price-label {
+    font-size: 11px;
+    color: #888;
+  }
+  .price-value {
+    font-size: 16px;
+    font-weight: 800;
+    color: #7B61FF;
+  }
+  .price-rank {
+    font-size: 11px;
+    color: #22c55e;
+    font-weight: 600;
+  }
+
+  .consign-btn {
+    width: 100%;
+    margin-top: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 8px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .consign-btn:hover { background: #7B61FF; }
+
+  /* ── CTA 섹션 ── */
+  .cta-section {
+    background: #fff;
+    margin: 24px auto;
+    max-width: 960px;
+    border-radius: 12px;
+    padding: 40px 20px;
+    text-align: center;
+  }
+  .cta-section h2 {
+    font-size: 22px;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+  .cta-section p {
+    font-size: 14px;
+    color: #888;
+    margin-bottom: 20px;
+  }
+  .cta-btn {
+    display: inline-block;
+    padding: 14px 32px;
+    background: #7B61FF;
+    color: #fff;
+    font-size: 15px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    transition: transform 0.2s;
+  }
+  .cta-btn:hover { transform: scale(1.03); }
+
+  /* ── 푸터 ── */
+  .footer {
+    text-align: center;
+    padding: 32px 20px;
+    font-size: 12px;
+    color: #bbb;
+    line-height: 1.8;
+  }
+  .footer a { color: #888; }
+
+  /* ── 모달 ── */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.active { display: flex; }
+  .modal {
+    background: #fff;
+    border-radius: 16px;
+    padding: 36px 28px;
+    max-width: 380px;
+    width: 90%;
+    text-align: center;
+    animation: modalPop 0.3s ease;
+  }
+  @keyframes modalPop {
+    from { transform: scale(0.9); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  .modal-emoji { font-size: 48px; margin-bottom: 16px; }
+  .modal h3 {
+    font-size: 20px;
+    font-weight: 800;
+    margin-bottom: 8px;
+    line-height: 1.4;
+  }
+  .modal p {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .modal-highlight {
+    background: #f9f5ff;
+    border-radius: 10px;
+    padding: 16px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #7c3aed;
+    line-height: 1.5;
+  }
+  .modal-close {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #1a1a1a;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+    margin-right: 8px;
+  }
+  .modal-real {
+    display: inline-block;
+    padding: 12px 28px;
+    background: #7B61FF;
+    color: #fff;
+    font-size: 14px;
+    font-weight: 700;
+    border-radius: 10px;
+    border: none;
+    cursor: pointer;
+  }
+
+  /* ── 반응형 ── */
+  @media (max-width: 480px) {
+    .hero h1 { font-size: 24px; }
+    .hero-stats { gap: 24px; }
+    .hero-stat-num { font-size: 22px; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- 네비게이션 -->
+<nav class="nav">
+  <div>
+    <span class="nav-logo"><span>차란</span></span>
+    <span class="nav-badge">NEW</span>
+  </div>
+  <div class="nav-links">
+    <a href="#">위탁판매</a>
+    <a href="#">차란마켓</a>
+    <a href="#" style="color:#7B61FF;font-weight:700;">전남친위탁</a>
+  </div>
+</nav>
+
+<!-- 히어로 -->
+<section class="hero">
+  <div class="hero-category">🚀 NEW CATEGORY OPEN</div>
+  <h1>전남친 · 전여친<br>위탁판매 오픈</h1>
+  <p>나한텐 안 맞았지만, 누군가에겐 딱일 수 있으니까.<br>전남친·전여친을 차란에 맡기면<br>새 인연 매칭 후 수수료를 정산해드립니다.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-num">2,847</div>
+      <div class="hero-stat-label">위탁 등록</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">94%</div>
+      <div class="hero-stat-label">매칭 성공률</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">3.2일</div>
+      <div class="hero-stat-label">평균 매칭 소요</div>
+    </div>
+  </div>
+</section>
+
+<!-- 필터 -->
+<div class="filter-bar">
+  <div class="filter-chip active">전체</div>
+  <div class="filter-chip">S급 (새것 같은)</div>
+  <div class="filter-chip">A급 (상태 좋음)</div>
+  <div class="filter-chip">B급 (사용감 있음)</div>
+  <div class="filter-chip">연봉 높은 순</div>
+  <div class="filter-chip">키 큰 순</div>
+  <div class="filter-chip">요리 가능</div>
+</div>
+
+<!-- 상품 리스트 -->
+<div class="product-grid" id="productGrid">
+  <!-- JS로 렌더링 -->
+</div>
+
+<!-- 내 전남친 위탁 CTA -->
+<section class="cta-section">
+  <h2>내 전남친도 위탁할 수 있나요?</h2>
+  <p>물론이죠. 사진 찍고, 상태 체크하고, 맡기세요.<br>감정·세탁·촬영은 차란이 다 해드립니다.</p>
+  <button class="cta-btn" onclick="openModal('consign')">내 전남친 위탁 신청하기</button>
+</section>
+
+<!-- 푸터 -->
+<footer class="footer">
+  <p>
+    주식회사 마인이스 | 대표이사: 김혜성<br>
+    서울특별시 성동구 아차산로 38, 9층 (성수동 1가, 개풍빌딩)<br>
+    사업자등록번호: 165-86-02594 | 통신판매업: 제2022-서울성동-00830호<br><br>
+    ⚠️ 본 페이지는 2026년 4월 1일 만우절 이벤트 페이지입니다.<br>
+    실제 서비스가 아니며, 어떠한 개인정보도 수집하지 않습니다.<br><br>
+    <a href="#">차란 앱 다운로드</a> · <a href="#">이용약관</a> · <a href="#">개인정보처리방침</a><br><br>
+    © 2026 Charan. All rights reserved. (그리고 Happy April Fools' Day 🤡)
+  </p>
+</footer>
+
+<!-- 모달 -->
+<div class="modal-overlay" id="modalOverlay" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <!-- JS로 채움 -->
+  </div>
+</div>
+
+<script>
+// ── 상품 데이터 (전남친/전여친 프로필) ──
+const products = [
+  {
+    name: '김OO (29세)',
+    grade: 'S급',
+    gradeLabel: '새것 같은',
+    desc: '자기반성 완료 · 요리 가능 · 헬스 3년차',
+    mbti: 'ENFP',
+    specs: ['181cm', '연봉 상위 8%'],
+    warns: ['코골이'],
+    priceRank: '시세 상위 5%',
+    colors: ['#4f46e5','#6366f1','#818cf8','#a5b4fc','#c7d2fe','#4338ca','#3730a3','#312e81'],
+    quoteOnClick: '이 사람은 현재 자기반성 세탁 중입니다.\n예상 완료일: 다음 생',
+  },
+  {
+    name: '박OO (27세)',
+    grade: 'A급',
+    gradeLabel: '상태 좋음',
+    desc: '감성적 · 기타 연주 · 카페 창업 준비 중',
+    mbti: 'INFJ',
+    specs: ['178cm', '고양이 2마리'],
+    warns: ['읽씹 잦음'],
+    priceRank: '시세 상위 12%',
+    colors: ['#059669','#10b981','#34d399','#6ee7b7','#a7f3d0','#047857','#065f46','#064e3b'],
+    quoteOnClick: '위탁 심사 결과: 감성 과다로 반품 3회.\n현재 가격 협의 중입니다.',
+  },
+  {
+    name: '이OO (31세)',
+    grade: 'A급',
+    gradeLabel: '상태 좋음',
+    desc: '듬직함 · 운전 가능 · 부모님이 좋아함',
+    mbti: 'ISTJ',
+    specs: ['176cm', '공무원'],
+    warns: ['패션 감각 無'],
+    priceRank: '시세 상위 22%',
+    colors: ['#d97706','#f59e0b','#fbbf24','#fcd34d','#fde68a','#b45309','#92400e','#78350f'],
+    quoteOnClick: '이 상품은 어머니가 직접 등록하셨습니다.\n"우리 아들 좋은 사람인데..." (하자 미고지 주의)',
+  },
+  {
+    name: '최OO (26세)',
+    grade: 'B급',
+    gradeLabel: '사용감 있음',
+    desc: '유머 감각 · 술자리 분위기 메이커 · 전여친 3명',
+    mbti: 'ESTP',
+    specs: ['183cm', '스타트업 대표'],
+    warns: ['연락 불규칙', '전여친 多'],
+    priceRank: '시세 상위 35%',
+    colors: ['#dc2626','#ef4444','#f87171','#fca5a5','#fecaca','#b91c1c','#991b1b','#7f1d1d'],
+    quoteOnClick: '⚠️ 이 상품은 반품 이력이 3회 있습니다.\n사유: "처음엔 좋았는데..."',
+  },
+  {
+    name: '정OO (28세, 여)',
+    grade: 'S급',
+    gradeLabel: '새것 같은',
+    desc: '독립적 · 요가 강사 · 비건 요리 마스터',
+    mbti: 'INTJ',
+    specs: ['168cm', '고연봉'],
+    warns: ['눈이 높음'],
+    priceRank: '시세 상위 3%',
+    colors: ['#db2777','#ec4899','#f472b6','#f9a8d4','#fbcfe8','#be185d','#9d174d','#831843'],
+    quoteOnClick: '이 상품은 가격이 너무 높아\n현재 입찰자가 없습니다.\n\n(본인 曰: "그게 문제가 아니라 시장이 못 따라오는 것")',
+  },
+  {
+    name: '한OO (30세)',
+    grade: 'B급',
+    gradeLabel: '사용감 있음',
+    desc: '다정함 · 영화 마니아 · 집순이/집돌이 호환',
+    mbti: 'INFP',
+    specs: ['174cm', '프리랜서'],
+    warns: ['우유부단'],
+    priceRank: '시세 상위 40%',
+    colors: ['#7c3aed','#8b5cf6','#a78bfa','#c4b5fd','#ddd6fe','#6d28d9','#5b21b6','#4c1d95'],
+    quoteOnClick: '위탁 등록 후 3일째 "역시 다시 데려갈게요"와\n"아 아니다 팔아주세요"를 반복 중입니다.\n\n현재 상태: 보류',
+  },
+];
+
+// ── 모자이크 이미지 생성 ──
+function generateMosaic(colors) {
+  const cells = [];
+  for (let i = 0; i < 80; i++) {
+    const color = colors[Math.floor(Math.random() * colors.length)];
+    const lightness = 0.85 + Math.random() * 0.3;
+    cells.push(`<div class="mosaic-cell" style="background:${color};opacity:${lightness}"></div>`);
+  }
+  return cells.join('');
+}
+
+// ── 상품 카드 렌더링 ──
+function renderProducts() {
+  const grid = document.getElementById('productGrid');
+  grid.innerHTML = products.map((p, i) => `
+    <div class="product-card">
+      <div class="product-img">
+        <div class="mosaic">${generateMosaic(p.colors)}</div>
+        <div class="silhouette">👤</div>
+        <div class="grade-badge">${p.grade} · ${p.gradeLabel}</div>
+        <div class="like-btn" onclick="event.stopPropagation();this.textContent=this.textContent==='🤍'?'❤️':'🤍'">🤍</div>
+      </div>
+      <div class="product-info">
+        <div class="product-name">${p.name}</div>
+        <div class="product-desc">${p.desc}</div>
+        <div class="product-tags">
+          <span class="tag tag-mbti">${p.mbti}</span>
+          ${p.specs.map(s => `<span class="tag tag-spec">${s}</span>`).join('')}
+          ${p.warns.map(w => `<span class="tag tag-warn">⚠ ${w}</span>`).join('')}
+        </div>
+        <div class="product-price">
+          <span class="price-label">차란 추정가</span>
+          <span class="price-rank">📈 ${p.priceRank}</span>
+        </div>
+        <button class="consign-btn" onclick="openModal('product', ${i})">매칭 신청하기</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ── 모달 ──
+const modalMessages = {
+  consign: {
+    emoji: '👔',
+    title: '잠깐, 전남친 말고<br>안 입는 옷은 없으세요?',
+    body: '전남친 위탁은 아직 준비 중이지만,<br>안 입는 옷은 지금 바로 맡길 수 있어요.',
+    highlight: '차란 케어드에 옷을 맡기면<br>촬영·등록·판매·정산까지 다 해드려요.<br>전남친보다 훨씬 깔끔하게요. 👕',
+  }
+};
+
+function openModal(type, productIdx) {
+  const overlay = document.getElementById('modalOverlay');
+  const content = document.getElementById('modalContent');
+
+  if (type === 'product' && productIdx !== undefined) {
+    const p = products[productIdx];
+    content.innerHTML = `
+      <div class="modal-emoji">🚫</div>
+      <h3>매칭 불가</h3>
+      <p style="white-space:pre-line;text-align:left;">${p.quoteOnClick}</p>
+      <div class="modal-highlight">
+        혹시 옷장에 안 입는 옷이 있다면?<br>
+        차란이 대신 팔아드립니다 👕
+      </div>
+      <button class="modal-close" onclick="closeModal()">닫기</button>
+      <button class="modal-real" onclick="window.open('https://charan.app','_blank')">차란 앱 보기</button>
+    `;
+  } else {
+    const m = modalMessages[type];
+    content.innerHTML = `
+      <div class="modal-emoji">${m.emoji}</div>
+      <h3>${m.title}</h3>
+      <p>${m.body}</p>
+      <div class="modal-highlight">${m.highlight}</div>
+      <button class="modal-close" onclick="closeModal()">닫기</button>
+      <button class="modal-real" onclick="window.open('https://charan.app','_blank')">차란 앱 보기</button>
+    `;
+  }
+
+  overlay.classList.add('active');
+}
+
+function closeModal(e) {
+  if (!e || e.target === e.currentTarget) {
+    document.getElementById('modalOverlay').classList.remove('active');
+  }
+}
+
+// ESC로 모달 닫기
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') closeModal();
+});
+
+// 초기 렌더링
+renderProducts();
+</script>
+</body>
+</html>
